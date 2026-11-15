@@ -364,6 +364,10 @@ export const arMessages: Messages = {
       },
     },
     studentsPage: {
+      deleteAccount: "حذف الحساب",
+      deleting: "جاري الحذف...",
+      deleteConfirm: "هل تريد حذف هذا الحساب وسجلاته المرتبطة نهائيًا؟ لا يمكن التراجع عن هذا الإجراء.",
+      errorDeleteFailed: "تعذر حذف الحساب. يرجى المحاولة مرة أخرى.",
       pageTitleAccounts: "الطلاب والحسابات",
       pageTitleStudentsOnly: "قائمة الطلاب",
       studentListHeading: "قائمة الطلاب",

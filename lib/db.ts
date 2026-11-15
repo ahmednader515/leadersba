@@ -4836,6 +4836,14 @@ export async function deleteTeacherUser(userId: string): Promise<void> {
   await sql`DELETE FROM "User" WHERE id = ${userId}`;
 }
 
+/** Delete accounts managed on the students and staff page; related records follow their foreign-key rules. */
+export async function deleteManagedAccount(userId: string): Promise<void> {
+  await sql`
+    DELETE FROM "User"
+    WHERE id = ${userId} AND role IN ('STUDENT', 'ADMIN', 'ASSISTANT_ADMIN')
+  `;
+}
+
 /** طلاب لديهم تسجيل في أي كورس أنشأه المدرس */
 export async function getStudentsEnrolledInTeacherCourses(teacherId: string): Promise<User[]> {
   const rows = await sql`

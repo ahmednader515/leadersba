@@ -2,9 +2,46 @@ import { NextRequest, NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { hash } from "bcryptjs";
 import { authOptions } from "@/lib/auth";
-import { getUserById, getUserByEmailExcludingId, updateUser, clearCurrentSessionId } from "@/lib/db";
+import { getUserById, getUserByEmailExcludingId, updateUser, clearCurrentSessionId, deleteManagedAccount } from "@/lib/db";
 
 const ROLES = ["ADMIN", "ASSISTANT_ADMIN", "STUDENT"] as const;
+
+export async function DELETE(
+  _request: NextRequest,
+  { params }: { params: Promise<{ id: string }> }
+) {
+  const session = await getServerSession(authOptions);
+  if (!session || session.user.role !== "ADMIN") {
+    return NextResponse.json({ error: "غير مصرح" }, { status: 403 });
+  }
+
+  try {
+    // Recheck the database in case the session predates a role change or deletion.
+    const actor = await getUserById(session.user.id);
+    if (!actor || actor.role !== "ADMIN") {
+      return NextResponse.json({ error: "غير مصرح" }, { status: 403 });
+    }
+    const { id } = await params;
+    if (id === actor.id) {
+      return NextResponse.json({ error: "لا يمكن حذف حسابك الحالي" }, { status: 400 });
+    }
+    const target = await getUserById(id);
+    if (!target) {
+      return NextResponse.json({ error: "المستخدم غير موجود" }, { status: 404 });
+    }
+    if (!ROLES.some((role) => role === target.role)) {
+      return NextResponse.json({ error: "لا يمكن حذف هذا النوع من الحسابات من هذه الصفحة" }, { status: 403 });
+    }
+    await deleteManagedAccount(id);
+    return NextResponse.json({ success: true });
+  } catch (error) {
+    console.error("DELETE /api/dashboard/students/[id]", error);
+    if (error instanceof Error && /foreign key|violates/i.test(error.message)) {
+      return NextResponse.json({ error: "تعذر الحذف لوجود سجلات مرتبطة بالحساب. يرجى إزالة الارتباطات أولاً." }, { status: 409 });
+    }
+    return NextResponse.json({ error: "فشل حذف الحساب" }, { status: 500 });
+  }
+}
 
 export async function PATCH(
   request: NextRequest,

@@ -372,6 +372,10 @@ export const enMessages: Messages = {
       pageTitleStudentsOnly: "Student list",
       studentListHeading: "Student list",
       staffTableTitle: "Admin and assistant admin accounts",
+      deleteAccount: "Delete account",
+      deleting: "Deleting...",
+      deleteConfirm: "Permanently delete this account and its related records? This cannot be undone.",
+      errorDeleteFailed: "Failed to delete account. Please try again.",
       searchLabel:
         "Search by name, email, student number, guardian number, or copyright code",
       searchPlaceholder: "Name, email, numbers, or copyright code (e.g. A0125)…",

@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useT } from "@/components/LocaleProvider";
 import { useDashboardTable } from "@/lib/i18n/dashboard-table";
+import { DeleteAccountButton } from "./DeleteAccountButton";
 
 type UserRow = { id: string; name: string | null; email: string | null; role: string };
 
@@ -23,9 +24,11 @@ function translateRole(role: string, t: (key: string, fallback?: string) => stri
 export function StaffAccountsSection({
   admins,
   assistantAdmins,
+  currentUserId,
 }: {
   admins: UserRow[];
   assistantAdmins: UserRow[];
+  currentUserId: string;
 }) {
   const t = useT();
   const { dir, thClassCompact } = useDashboardTable();
@@ -96,6 +99,7 @@ export function StaffAccountsSection({
               <th className={thClassCompact}>{t("dashboard.studentsPage.colEmailFull", "Email")}</th>
               <th className={thClassCompact}>{t("dashboard.studentsPage.colRole", "Role")}</th>
               <th className={thClassCompact}>{t("dashboard.studentsPage.colEdit", "Edit")}</th>
+              <th className={thClassCompact}>{t("dashboard.studentsPage.deleteAccount")}</th>
             </tr>
           </thead>
           <tbody>
@@ -112,6 +116,11 @@ export function StaffAccountsSection({
                   >
                     {t("dashboard.studentsPage.edit", "Edit")}
                   </button>
+                </td>
+                <td className="py-2 px-3">
+                  {u.id !== currentUserId && (
+                    <DeleteAccountButton userId={u.id} accountName={u.email || u.name || dash} />
+                  )}
                 </td>
               </tr>
             ))}

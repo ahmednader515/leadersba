@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { AddBalanceButton } from "./AddBalanceButton";
+import { DeleteAccountButton } from "./DeleteAccountButton";
 import { useT } from "@/components/LocaleProvider";
 import { useDashboardTable } from "@/lib/i18n/dashboard-table";
 
@@ -55,7 +56,6 @@ export function StudentsList({
   canManageEnrollments?: boolean;
   canEditFullProfile?: boolean;
 }) {
-  void isAdmin;
   const t = useT();
   const { dir, thClass } = useDashboardTable();
   const router = useRouter();
@@ -244,6 +244,7 @@ export function StudentsList({
                 <th className={thClass}>{t("dashboard.studentsPage.colManageCourses", "Manage courses")}</th>
               )}
               <th className={thClass}>{t("dashboard.studentsPage.colEdit", "Edit")}</th>
+              {isAdmin && <th className={thClass}>{t("dashboard.studentsPage.deleteAccount")}</th>}
             </tr>
           </thead>
           <tbody>
@@ -285,6 +286,11 @@ export function StudentsList({
                     {t("dashboard.studentsPage.edit", "Edit")}
                   </button>
                 </td>
+                {isAdmin && (
+                  <td className="p-3">
+                    <DeleteAccountButton userId={s.id} accountName={s.email || s.name} />
+                  </td>
+                )}
               </tr>
             ))}
           </tbody>
