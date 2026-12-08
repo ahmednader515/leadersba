@@ -356,6 +356,8 @@ export interface Lesson {
 export type QuestionType = "MULTIPLE_CHOICE" | "ESSAY" | "TRUE_FALSE";
 
 export interface Quiz {
+  is_active?: boolean;
+  expires_at?: Date | null;
   id: string;
   title: string;
   course_id: string;

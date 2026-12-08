@@ -1261,6 +1261,7 @@ export const arMessages: Messages = {
     },
   },
   dashboardNav: {
+    manageQuizzes: "إدارة الاختبارات",
     manageMyCourses: "إدارة كورساتي",
     createCourse: "إنشاء دورة",
     studentStats: "إحصائيات الطلاب",

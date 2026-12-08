@@ -1,3 +1,4 @@
+import { isQuizAvailable } from "@/lib/quiz-availability";
 import { NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
@@ -28,6 +29,10 @@ export async function POST(
     const result = await getQuizById(quizId);
     if (!result || !result.course) {
       return NextResponse.json({ error: "الاختبار غير موجود" }, { status: 404 });
+    }
+
+    if (!isQuizAvailable(result.quiz)) {
+      return NextResponse.json({ error: "الاختبار معطّل أو انتهى موعده / Quiz disabled or expired" }, { status: 403 });
     }
 
     const courseId = (result.quiz.courseId ?? result.quiz.course_id) as string;

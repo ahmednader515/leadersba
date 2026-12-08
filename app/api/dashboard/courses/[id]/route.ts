@@ -21,7 +21,7 @@ import { resolveCourseCategoryIds } from "@/lib/resolve-course-categories";
 type LessonInput = { title: string; titleAr?: string; videoUrl?: string; content?: string; pdfUrl?: string; acceptsHomework?: boolean };
 type QuestionOptionInput = { text: string; isCorrect: boolean };
 type QuestionInput = { type: "MULTIPLE_CHOICE" | "ESSAY" | "TRUE_FALSE"; questionText: string; options?: QuestionOptionInput[] };
-type QuizInput = { title: string; timeLimitMinutes?: number | null; questions: QuestionInput[] };
+type QuizInput = { isActive?: boolean; expiresAt?: string | null; title: string; timeLimitMinutes?: number | null; questions: QuestionInput[] };
 type ContentOrderEntry = { type: "lesson"; index: number } | { type: "quiz"; index: number };
 
 /** تحديث دورة - للأدمن ومساعد الأدمن */
@@ -155,6 +155,8 @@ export async function PUT(
       title: q.title?.trim() || `اختبار ${qi + 1}`,
       order: orderVal,
       time_limit_minutes: timeLimitMinutes,
+      is_active: q.isActive,
+      expires_at: q.expiresAt,
     });
     const questions = q.questions ?? [];
     for (let qti = 0; qti < questions.length; qti++) {
@@ -229,6 +231,8 @@ export async function GET(
       acceptsHomework: Boolean((l as { acceptsHomework?: boolean; accepts_homework?: boolean }).acceptsHomework ?? (l as { accepts_homework?: boolean }).accepts_homework ?? false),
     })),
     quizzes: data.quizzes.map((q) => ({
+      isActive: q.isActive,
+      expiresAt: q.expiresAt,
       title: q.title,
       timeLimitMinutes: (q as { timeLimitMinutes?: number | null }).timeLimitMinutes ?? null,
       questions: (q.questions ?? []).map((qt) => ({

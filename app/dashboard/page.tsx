@@ -378,6 +378,14 @@ export default async function DashboardPage() {
                 </Link>
               )}
               <Link
+                href="/dashboard/quizzes"
+                className="flex min-h-[200px] flex-col justify-center rounded-[var(--radius-card)] border border-[var(--color-border)] bg-[var(--color-surface)] p-6 text-center transition hover:border-[var(--color-primary)]/30"
+              >
+                <h3 className="font-semibold text-[var(--color-foreground)]">
+                  {t("dashboardNav.manageQuizzes", "Manage quizzes")}
+                </h3>
+              </Link>
+              <Link
                 href="/dashboard/codes"
                 className="flex min-h-[200px] flex-col justify-center rounded-[var(--radius-card)] border border-[var(--color-border)] bg-[var(--color-surface)] p-6 text-center transition hover:border-[var(--color-primary)]/30"
               >

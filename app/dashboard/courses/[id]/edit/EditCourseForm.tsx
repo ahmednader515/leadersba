@@ -11,13 +11,13 @@ import type { Category } from "@/lib/types";
 type LessonRow = { title: string; videoUrl: string; content: string; pdfUrl: string; acceptsHomework: boolean };
 type QuestionOptionRow = { text: string; isCorrect: boolean };
 type QuestionRow = { type: "MULTIPLE_CHOICE" | "TRUE_FALSE"; questionText: string; options: QuestionOptionRow[] };
-type QuizRow = { title: string; timeLimitMinutes: string; questions: QuestionRow[] };
+type QuizRow = { isActive?: boolean; expiresAt?: string | null; title: string; timeLimitMinutes: string; questions: QuestionRow[] };
 
 export type ContentOrderEntry = { type: "lesson"; index: number } | { type: "quiz"; index: number };
 
 /** API payloads may include legacy ESSAY questions. */
 type InitialQuestionRow = { type: "MULTIPLE_CHOICE" | "ESSAY" | "TRUE_FALSE"; questionText: string; options?: QuestionOptionRow[] };
-type InitialQuizRow = { title: string; timeLimitMinutes?: number | null; questions: InitialQuestionRow[] };
+type InitialQuizRow = { isActive?: boolean; expiresAt?: string | null; title: string; timeLimitMinutes?: number | null; questions: InitialQuestionRow[] };
 
 type InitialData = {
   id: string;
@@ -118,6 +118,8 @@ export function EditCourseForm({
   const [quizzes, setQuizzes] = useState<QuizRow[]>(
     initialData.quizzes.length > 0
       ? initialData.quizzes.map((q) => ({
+          isActive: q.isActive,
+          expiresAt: q.expiresAt,
           title: q.title,
           timeLimitMinutes: q.timeLimitMinutes != null ? String(q.timeLimitMinutes) : "",
           questions: q.questions.length > 0
@@ -274,6 +276,8 @@ export function EditCourseForm({
       .filter((q) => q.title.trim())
       .filter((q) => q.questions.some((qt) => qt.questionText.trim()) && q.questions.filter((qt) => qt.questionText.trim()).length > 0)
       .map((q) => ({
+        isActive: q.isActive,
+        expiresAt: q.expiresAt,
         title: q.title.trim(),
         timeLimitMinutes: (() => {
           const n = parseInt(q.timeLimitMinutes, 10);

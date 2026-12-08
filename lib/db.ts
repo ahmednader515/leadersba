@@ -3744,11 +3744,12 @@ export async function getCourseWithContent(segment: string): Promise<{
     courseWithCats = await getCourseBySlug(segment);
   }
   if (!courseWithCats) return null;
+  await disableExpiredQuizzes();
   const courseId = courseWithCats.id;
   const lessonRows = await sql`SELECT * FROM "Lesson" WHERE course_id = ${courseId} ORDER BY "order" ASC`;
   const quizRows = await sql`
     SELECT q.*, (SELECT COUNT(*)::int FROM "Question" WHERE quiz_id = q.id) as question_count
-    FROM "Quiz" q WHERE q.course_id = ${courseId} ORDER BY q."order" ASC
+    FROM "Quiz" q WHERE q.course_id = ${courseId} AND q.is_active = true AND (q.expires_at IS NULL OR q.expires_at > NOW()) ORDER BY q."order" ASC
   `;
   const lessons = rowsToCamel(lessonRows as Record<string, unknown>[]);
   const quizzes = (quizRows as Record<string, unknown>[]).map((q) => ({
@@ -3769,6 +3770,7 @@ export async function getCourseForEdit(courseId: string): Promise<{
   lessons: Record<string, unknown>[];
   quizzes: Array<Record<string, unknown> & { questions: Array<Record<string, unknown> & { options: Record<string, unknown>[] }> }>;
 } | null> {
+  await disableExpiredQuizzes();
   const courseRows = await sql`SELECT * FROM "Course" WHERE id = ${courseId} LIMIT 1`;
   const courseRow = courseRows[0] as Record<string, unknown> | undefined;
   if (!courseRow) return null;
@@ -3795,11 +3797,27 @@ export async function getCourseForEdit(courseId: string): Promise<{
 }
 
 // ----- Quiz / Question / QuestionOption -----
+export async function ensureQuizScheduling(): Promise<void> {
+  await ensureOnce("quiz-scheduling", async () => {
+    await sql`ALTER TABLE "Quiz" ADD COLUMN IF NOT EXISTS is_active BOOLEAN NOT NULL DEFAULT true,
+      ADD COLUMN IF NOT EXISTS expires_at TIMESTAMPTZ,
+      ADD COLUMN IF NOT EXISTS time_limit_minutes INT`;
+  });
+}
+
+/** Persist expiration on access; availability checks also compare the deadline directly. */
+export async function disableExpiredQuizzes(): Promise<void> {
+  await ensureQuizScheduling();
+  await sql`UPDATE "Quiz" SET is_active = false, updated_at = NOW()
+    WHERE is_active = true AND expires_at <= NOW()`;
+}
+
 export async function getQuizById(quizId: string): Promise<{
   quiz: Record<string, unknown>;
   course: Record<string, unknown>;
   questions: Array<Record<string, unknown> & { options: Record<string, unknown>[] }>;
 } | null> {
+  await disableExpiredQuizzes();
   const quizRows = await sql`SELECT * FROM "Quiz" WHERE id = ${quizId} LIMIT 1`;
   const quizRow = quizRows[0] as Record<string, unknown> | undefined;
   if (!quizRow) return null;
@@ -3827,12 +3845,14 @@ export async function getQuizById(quizId: string): Promise<{
   };
 }
 
-export async function createQuiz(data: { course_id: string; title: string; order: number; time_limit_minutes?: number | null }): Promise<Quiz> {
+export async function createQuiz(data: { course_id: string; title: string; order: number; time_limit_minutes?: number | null; is_active?: boolean; expires_at?: string | null }): Promise<Quiz> {
+  await ensureQuizScheduling();
   const id = generateId();
   const runInsert = async () => {
     await sql`
-      INSERT INTO "Quiz" (id, course_id, title, "order", time_limit_minutes)
-      VALUES (${id}, ${data.course_id}, ${data.title}, ${data.order}, ${data.time_limit_minutes ?? null})
+      INSERT INTO "Quiz" (id, course_id, title, "order", time_limit_minutes, is_active, expires_at)
+      VALUES (${id}, ${data.course_id}, ${data.title}, ${data.order}, ${data.time_limit_minutes ?? null},
+        ${(data.is_active ?? true) && (!data.expires_at || new Date(data.expires_at).getTime() > Date.now())}, ${data.expires_at ?? null})
     `;
   };
   try {

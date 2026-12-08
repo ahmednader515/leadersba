@@ -92,6 +92,8 @@ export default async function EditCoursePage({ params }: Props) {
             : null;
       const questions = (row.questions ?? []) as Array<Record<string, unknown>>;
       return {
+        isActive: Boolean(row.isActive ?? true),
+        expiresAt: row.expiresAt ? new Date(String(row.expiresAt)).toISOString() : null,
         title: String(row.title ?? ""),
         timeLimitMinutes: timeLimitMinutes != null && Number.isFinite(timeLimitMinutes) && timeLimitMinutes >= 1 ? timeLimitMinutes : null,
         questions: questions.map((qt) => ({

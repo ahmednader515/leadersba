@@ -1263,6 +1263,7 @@ export const enMessages: Messages = {
     },
   },
   dashboardNav: {
+    manageQuizzes: "Manage quizzes",
     manageMyCourses: "Manage my courses",
     createCourse: "Create course",
     studentStats: "Student statistics",
