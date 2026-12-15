@@ -5,6 +5,7 @@ import { authOptions } from "@/lib/auth";
 import { getCourseWithContent, getEnrollment, hasFullCourseAccessAsStudent } from "@/lib/db";
 import { CourseOutlineSidebar } from "@/components/CourseOutlineSidebar";
 import { QuizPageClient } from "./QuizPageClient";
+import { studentCanAccessExam } from "@/lib/exams";
 
 type Props = { params: Promise<{ slug: string; quizId: string }> };
 
@@ -55,6 +56,7 @@ export default async function QuizPage({ params }: Props) {
   let canAccess = false;
   if (session?.user?.role === "ADMIN" || session?.user?.role === "ASSISTANT_ADMIN") canAccess = true;
   if (session?.user?.id) {
+    if (await studentCanAccessExam(session.user.id, course.id, quizId)) canAccess = true;
     const en = await getEnrollment(session.user.id, course.id);
     if (en) canAccess = true;
     else if (session.user.role === "STUDENT") {

@@ -16,14 +16,14 @@ export type QuizApiPayload = {
     id: string;
     type: string;
     questionText: string;
-    order: number;
-    options: Array<{ id: string; text: string; isCorrect: boolean }>;
+    options: Array<{ id: string; text: string }>;
   }>;
   /** من API: هل يمكن بدء محاولة جديدة؟ */
+  resultUrl?: string | null;
   canAttempt?: boolean;
-  /** من API: عدد المحاولات المستخدمة داخل هذا الكورس */
+  /** Used allowance for this exam (0 or 1). */
   attemptsUsed?: number;
-  /** من API: الحد الأقصى للمحاولات داخل الكورس */
+  /** Each student is shown one attempt at a time. */
   maxQuizAttempts?: number | null;
 };
 
@@ -105,6 +105,7 @@ export function QuizPageClient({ quizId }: { quizId: string }) {
           ← {t("courses.backToCourse", "Back to")} {courseTitle}
         </Link>
         <div className="mt-4 rounded-[var(--radius-card)] border border-amber-500/50 bg-amber-500/10 p-6">
+          {quiz.resultUrl && <Link href={quiz.resultUrl} className="text-[var(--color-primary)] underline">{t("examPages.viewResult", "View result")}</Link>}
           <h1 className="text-xl font-bold text-[var(--color-foreground)]">{quiz.title}</h1>
           <p className="mt-2 text-[var(--color-foreground)]">
             {t("quiz.attemptsLimitReached", "You have reached the allowed attempts for this quiz in this course.")}

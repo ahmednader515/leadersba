@@ -64,6 +64,8 @@ export function DashboardNav({
   if (!isStaff) {
     return (
       <>
+        <NavLink href="/dashboard/exams">{t("examPages.exams")}</NavLink>
+        <NavLink href="/dashboard/grades">{t("examPages.grades")}</NavLink>
         <NavLink href="/dashboard/messages">
           {t("dashboardNav.inbox", "Inbox")}
         </NavLink>
@@ -79,6 +81,7 @@ export function DashboardNav({
 
   return (
     <>
+      <NavLink href="/dashboard/exam-results">{t("examPages.adminResults")}</NavLink>
       <NavLink href="/dashboard/students">
         {isAdmin ? t("dashboardNav.studentsAccounts", "Students & accounts") : t("dashboardNav.students", "Students")}
       </NavLink>

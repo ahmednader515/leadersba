@@ -2,6 +2,37 @@ import type { Messages } from "../types";
 import { homepageSettingsFormUiEn } from "./homepage-settings-form-ui-en";
 
 export const enMessages: Messages = {
+  examPages: {
+    "exams": "My exams",
+    "grades": "My grades",
+    "oneAttempt": "One attempt per exam. An administrator can grant one additional attempt.",
+    "noExams": "No exams are available for your courses yet.",
+    "noGrades": "No exam results yet.",
+    "inProgress": "In progress",
+    "available": "Available — one attempt",
+    "completed": "Completed",
+    "closed": "Closed",
+    "resume": "Resume exam",
+    "viewResult": "View result",
+    "result": "Exam result",
+    "pendingEssay": "No automatic grade — essay review required",
+    "yourAnswer": "Your answer",
+    "unanswered": "No answer",
+    "correct": "Correct",
+    "incorrect": "Incorrect",
+    "back": "Back to results",
+    "adminResults": "Student exam results",
+    "reopen": "Enable one more attempt",
+    "retakeGranted": "One extra attempt enabled",
+    "reopenFailed": "Unable to enable another attempt. Please try again.",
+    "studentSearch": "Student name or email",
+    "examSearch": "Exam title",
+    "search": "Search",
+    "student": "Student",
+    "status": "Status",
+    "actions": "Actions"
+},
+
   common: {
     home: "Home",
     courses: "Courses",

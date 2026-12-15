@@ -37,6 +37,7 @@ model User {
   updatedAt      DateTime      @updatedAt @map("updated_at")
   enrollments    Enrollment[]
   coursesCreated Course[]      @relation("CourseCreator")
+  quizAllowances QuizAllowance[]
   quizAttempts   QuizAttempt[]
   categoriesCreated Category[] @relation("CategoryCreator")
 }
@@ -111,6 +112,7 @@ model Quiz {
   updatedAt        DateTime      @updatedAt @map("updated_at")
   course           Course        @relation(fields: [courseId], references: [id], onDelete: Cascade)
   questions        Question[]
+  quizAllowances   QuizAllowance[]
   quizAttempts     QuizAttempt[]
 }
 
@@ -146,7 +148,22 @@ model Enrollment {
   @@unique([userId, courseId])
 }
 
+model QuizAllowance {
+  userId  String @map("user_id")
+  quizId  String @map("quiz_id")
+  allowed Int @default(1)
+  started Int @default(0)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  quiz Quiz @relation(fields: [quizId], references: [id], onDelete: Cascade)
+
+  @@id([userId, quizId])
+}
+
 model QuizAttempt {
+  submittedAt DateTime? @map("submitted_at") @db.Timestamptz(6)
+  deadlineAt DateTime? @map("deadline_at") @db.Timestamptz(6)
+  questionSnapshot Json? @map("question_snapshot")
+  answers Json?
   id             String   @id @default(cuid())
   userId         String   @map("user_id")
   quizId         String   @map("quiz_id")

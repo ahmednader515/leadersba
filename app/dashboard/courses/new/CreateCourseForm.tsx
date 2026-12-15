@@ -252,7 +252,7 @@ export function CreateCourseForm({ allowInlineCategoryManage = false }: { allowI
       shortDescEn: form.shortDescEn.trim() || undefined,
       imageUrl: form.imageUrl.trim() || undefined,
       price: form.price ? parseFloat(form.price) : 0,
-      maxQuizAttempts: form.maxQuizAttempts.trim() ? parseInt(form.maxQuizAttempts, 10) : null,
+      maxQuizAttempts: 1,
       ...(form.categoryNameAr.trim() || form.categoryNameEn.trim()
         ? { categoryNameAr: form.categoryNameAr.trim(), categoryNameEn: form.categoryNameEn.trim() }
         : { categoryIds }),
@@ -599,16 +599,7 @@ export function CreateCourseForm({ allowInlineCategoryManage = false }: { allowI
         <h3 className="mb-4 text-lg font-semibold text-[var(--color-foreground)]">{t(`${Cf}.quizzesHeading`)}</h3>
         <p className="mb-4 text-sm text-[var(--color-muted)]">{t(`${Cf}.quizzesIntro`)}</p>
         <div className="mb-6">
-          <label className="block text-sm font-medium text-[var(--color-foreground)]">{t(`${Cf}.quizAttemptsHint`)}</label>
-          <input
-            type="number"
-            min="1"
-            placeholder={t(`${Cf}.unlimitedPlaceholderLine`)}
-            value={form.maxQuizAttempts}
-            onChange={(e) => setForm((f) => ({ ...f, maxQuizAttempts: e.target.value }))}
-            className="mt-1 w-full max-w-xs rounded-[var(--radius-btn)] border border-[var(--color-border)] bg-[var(--color-background)] px-3 py-2"
-          />
-          <p className="mt-1 text-xs text-[var(--color-muted)]">{t(`${Cf}.quizAttemptsExplanation`)}</p>
+          <p className="text-sm text-[var(--color-muted)]">{t("examPages.oneAttempt")}</p>
         </div>
         {quizzes.map((quiz, qi) => (
           <div key={qi} className="mb-6 rounded-[var(--radius-btn)] border border-[var(--color-border)] bg-[var(--color-background)] p-4">

@@ -2,6 +2,37 @@ import type { Messages } from "../types";
 import { homepageSettingsFormUiAr } from "./homepage-settings-form-ui-ar";
 
 export const arMessages: Messages = {
+  examPages: {
+    "exams": "اختباراتي",
+    "grades": "درجاتي",
+    "oneAttempt": "محاولة واحدة لكل اختبار. يمكن للإدارة السماح بمحاولة إضافية.",
+    "noExams": "لا توجد اختبارات لدوراتك حالياً.",
+    "noGrades": "لا توجد نتائج اختبارات حتى الآن.",
+    "inProgress": "قيد الحل",
+    "available": "متاح — محاولة واحدة",
+    "completed": "مكتمل",
+    "closed": "مغلق",
+    "resume": "استكمال الاختبار",
+    "viewResult": "عرض النتيجة",
+    "result": "نتيجة الاختبار",
+    "pendingEssay": "لا توجد درجة آلية — الإجابات المقالية تحتاج إلى مراجعة",
+    "yourAnswer": "إجابتك",
+    "unanswered": "بدون إجابة",
+    "correct": "إجابة صحيحة",
+    "incorrect": "إجابة غير صحيحة",
+    "back": "العودة إلى النتائج",
+    "adminResults": "نتائج اختبارات الطلاب",
+    "reopen": "السماح بمحاولة إضافية",
+    "retakeGranted": "تم تفعيل محاولة إضافية واحدة",
+    "reopenFailed": "تعذر تفعيل محاولة إضافية. يرجى المحاولة مجدداً.",
+    "studentSearch": "اسم الطالب أو بريده الإلكتروني",
+    "examSearch": "عنوان الاختبار",
+    "search": "بحث",
+    "student": "الطالب",
+    "status": "الحالة",
+    "actions": "الإجراءات"
+},
+
   common: {
     home: "الرئيسية",
     courses: "الدورات",
