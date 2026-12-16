@@ -40,14 +40,14 @@ registerHooks({
 
 try {
   await base(`CREATE SCHEMA "${schema}"`);
-  await sql`CREATE TABLE "User" (id TEXT PRIMARY KEY)`;
-  await sql`CREATE TABLE "Quiz" (id TEXT PRIMARY KEY)`;
+  await sql`CREATE TABLE "User" (id TEXT PRIMARY KEY, name TEXT, email TEXT)`;
+  await sql`CREATE TABLE "Quiz" (id TEXT PRIMARY KEY, title TEXT)`;
   await sql`CREATE TABLE "QuizAttempt" (id TEXT PRIMARY KEY, user_id TEXT NOT NULL REFERENCES "User"(id),
     quiz_id TEXT NOT NULL REFERENCES "Quiz"(id), score INT NOT NULL, total_questions INT NOT NULL,
     created_at TIMESTAMPTZ DEFAULT NOW(), updated_at TIMESTAMPTZ DEFAULT NOW())`;
-  await sql`INSERT INTO "User" (id) VALUES ('student'), ('other')`;
-  await sql`INSERT INTO "Quiz" (id) VALUES ('exam'), ('second'), ('legacy'), ('timed')`;
-  const { startExam, submitExam, reopenExam, examState } = await import("../lib/exams.ts");
+  await sql`INSERT INTO "User" (id, name, email) VALUES ('student', 'Student', 'student@example.test'), ('other', 'Other', 'other@example.test')`;
+  await sql`INSERT INTO "Quiz" (id, title) VALUES ('exam', 'Exam'), ('second', 'Second'), ('legacy', 'Legacy'), ('timed', 'Timed')`;
+  const { startExam, submitExam, reopenExam, examState, deleteExamResults } = await import("../lib/exams.ts");
   const question = { id: "q", type: "TRUE_FALSE", questionText: "True?", options: [
     { id: "yes", text: "Yes", isCorrect: true }, { id: "no", text: "No", isCorrect: false },
   ] };
@@ -87,7 +87,21 @@ try {
   assert.ok(new Date(resumed.deadline_at).getTime() < Date.now(), "resuming does not reset the timer");
   assert.equal((await submitExam("student", "timed", timed.id, { q: "yes" })).score, 0, "late answers cannot earn marks");
   assert.equal((await examState("student", "exam")).canAttempt, false);
-  console.log("Passed: concurrent starts, per-exam limits, ownership, server grades, immutable results, one retake, legacy attempts, deadlines.");
+
+  assert.equal(await deleteExamResults({ ids: [attempt.id] }), 1, "individual deletion removes one result");
+  assert.equal((await sql`SELECT * FROM "QuizAttempt" WHERE id = ${retake.id}`).length, 1, "other results remain");
+  assert.equal(await deleteExamResults({ ids: [retake.id, timed.id] }), 2, "bulk selection deletes selected results");
+  assert.equal(await startExam("student", "exam", exam), null, "deletion does not grant another attempt");
+  await sql`INSERT INTO "QuizAttempt" (id, user_id, quiz_id, score, total_questions) VALUES ('untracked', 'other', 'legacy', 1, 1)`;
+  assert.equal(await deleteExamResults({ all: true, student: 'other@example.test', quiz: 'Legacy' }), 1, "delete all respects both filters");
+  assert.equal((await examState("other", "legacy")).canAttempt, false, "deleting legacy results preserves consumed attempts");
+  assert.ok((await sql`SELECT * FROM "QuizAttempt"`).length > 0, "filtered deletion preserves other students' results");
+  assert.equal(await deleteExamResults({ all: true, student: 'Nobody', quiz: '' }), 0, "an unmatched filter deletes nothing");
+  const remaining = (await sql`SELECT * FROM "QuizAttempt"`).length;
+  assert.equal(await deleteExamResults({ all: true, student: '', quiz: '' }), remaining, "unfiltered delete all removes every result");
+  assert.equal((await sql`SELECT * FROM "QuizAttempt"`).length, 0);
+  assert.equal(await startExam("student", "exam", exam), null, "delete all retains attempt restrictions");
+  console.log("Passed: attempt limits, ownership, grading, deadlines, retakes, individual/bulk/filtered/all deletion, and preserved attempt limits.");
 } finally {
   await base(`DROP SCHEMA IF EXISTS "${schema}" CASCADE`);
   delete globalThis.examTestSql;

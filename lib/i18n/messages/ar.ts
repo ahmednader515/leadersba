@@ -3,6 +3,20 @@ import { homepageSettingsFormUiAr } from "./homepage-settings-form-ui-ar";
 
 export const arMessages: Messages = {
   examPages: {
+    deleteResult: "حذف النتيجة",
+    deleteSelected: "حذف المحدد ({count})",
+    deleteAll: "حذف جميع النتائج",
+    deleteFiltered: "حذف جميع النتائج المطابقة",
+    selectAll: "تحديد جميع النتائج المعروضة",
+    selectResult: "تحديد النتيجة",
+    deleting: "جاري الحذف...",
+    deleteOneConfirm: "هل تريد حذف نتيجة {student} في اختبار {exam} نهائياً؟",
+    deleteSelectedConfirm: "هل تريد حذف {count} من النتائج المحددة نهائياً؟",
+    deleteAllConfirm: "هل تريد حذف جميع نتائج الاختبارات لكل الطلاب نهائياً؟ لا يمكن التراجع عن الحذف.",
+    deleteFilteredConfirm: "هل تريد حذف جميع النتائج المطابقة للبحث الحالي نهائياً؟ لا يمكن التراجع عن الحذف.",
+    deleteAttemptHint: "حذف النتائج لا يمنح محاولة جديدة. استخدم السماح بمحاولة إضافية لإتاحة إعادة الاختبار.",
+    deleteFailed: "تعذر حذف النتائج. يرجى المحاولة مجدداً.",
+    deletedCount: "تم حذف {count} من النتائج.",
     "exams": "اختباراتي",
     "grades": "درجاتي",
     "oneAttempt": "محاولة واحدة لكل اختبار. يمكن للإدارة السماح بمحاولة إضافية.",

@@ -3,6 +3,20 @@ import { homepageSettingsFormUiEn } from "./homepage-settings-form-ui-en";
 
 export const enMessages: Messages = {
   examPages: {
+    deleteResult: "Delete result",
+    deleteSelected: "Delete selected ({count})",
+    deleteAll: "Delete all results",
+    deleteFiltered: "Delete all matching results",
+    selectAll: "Select all displayed results",
+    selectResult: "Select result",
+    deleting: "Deleting...",
+    deleteOneConfirm: "Permanently delete the result for {student} in {exam}?",
+    deleteSelectedConfirm: "Permanently delete {count} selected results?",
+    deleteAllConfirm: "Permanently delete every exam result for all students? This cannot be undone.",
+    deleteFilteredConfirm: "Permanently delete all results matching the current search? This cannot be undone.",
+    deleteAttemptHint: "Deleting results keeps the attempt limit in place. Use Enable one more attempt to allow a retake.",
+    deleteFailed: "Unable to delete results. Please try again.",
+    deletedCount: "Deleted {count} results.",
     "exams": "My exams",
     "grades": "My grades",
     "oneAttempt": "One attempt per exam. An administrator can grant one additional attempt.",

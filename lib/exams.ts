@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { sql, ensureQuizScheduling, getQuizById, hasFullCourseAccessAsStudent, getAllowedQuizIdsForUserCourse } from "@/lib/db";
 import { isQuizAvailable } from "@/lib/quiz-availability";
 import { gradeExam, type ExamQuestion } from "@/lib/quiz-grading";
+import type { DeleteExamResultsInput } from "@/lib/exam-results-input";
 
 let schema: Promise<void> | undefined;
 export function ensureExamSchema() {
@@ -116,6 +117,34 @@ export async function reopenExam(userId: string, quizId: string) {
     sql`UPDATE "QuizAllowance" SET allowed = GREATEST(allowed, started + 1)
       WHERE user_id = ${userId} AND quiz_id = ${quizId}`,
   ]);
+}
+
+export async function deleteExamResults(input: DeleteExamResultsInput) {
+  await ensureExamSchema();
+  const all = "all" in input;
+  const ids = "ids" in input ? input.ids : [];
+  const student = "student" in input ? input.student : "";
+  const quiz = "quiz" in input ? input.quiz : "";
+  const results = await sql.transaction([
+    // Preserve consumed attempts, including legacy records without an allowance.
+    // Deleting a grade must not silently grant the student another attempt.
+    sql`INSERT INTO "QuizAllowance" (user_id, quiz_id, started)
+      SELECT a.user_id, a.quiz_id, COUNT(*)::int FROM "QuizAttempt" a
+      WHERE EXISTS (
+        SELECT 1 FROM "QuizAttempt" target JOIN "User" u ON u.id = target.user_id
+        JOIN "Quiz" q ON q.id = target.quiz_id
+        WHERE target.user_id = a.user_id AND target.quiz_id = a.quiz_id
+          AND (target.id = ANY(${ids}::text[]) OR (${all} AND
+            (u.name ILIKE ${"%" + student + "%"} OR u.email ILIKE ${"%" + student + "%"})
+            AND q.title ILIKE ${"%" + quiz + "%"}))
+      ) GROUP BY a.user_id, a.quiz_id ON CONFLICT DO NOTHING`,
+    sql`DELETE FROM "QuizAttempt" a USING "User" u, "Quiz" q
+      WHERE u.id = a.user_id AND q.id = a.quiz_id
+        AND (a.id = ANY(${ids}::text[]) OR (${all} AND
+          (u.name ILIKE ${"%" + student + "%"} OR u.email ILIKE ${"%" + student + "%"})
+          AND q.title ILIKE ${"%" + quiz + "%"})) RETURNING a.id`,
+  ]);
+  return results[1].length;
 }
 
 export async function studentExams(userId: string) {
